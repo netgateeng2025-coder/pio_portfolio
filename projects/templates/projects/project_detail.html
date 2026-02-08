@@ -1,0 +1,307 @@
+{% extends 'projects/base.html' %}
+{% load static %}
+
+{% block title %}{{ project.name }} - NetGate Engineering{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <a href="{% url 'project_list' %}" class="btn btn-outline-secondary btn-sm">
+    <i class="fas fa-arrow-left me-2"></i>Back to Projects
+  </a>
+</div>
+
+<!-- Project Header -->
+<div class="row mb-5">
+  <div class="col-lg-8">
+    <h1 class="display-5 fw-bold text-primary-blue mb-3">{{ project.name }}</h1>
+    <div class="d-flex align-items-center gap-3 text-muted mb-4">
+      <span><i class="fas fa-map-marker-alt me-1 text-accent-green"></i> {{ project.location }}</span>
+      <span class="border-start ps-3">{{ project.get_project_type_display }}</span>
+      <span class="border-start ps-3">
+        <span class="badge {% if project.status == 'completed' %}bg-success{% else %}bg-warning text-dark{% endif %}">
+          {{ project.get_status_display }}
+        </span>
+      </span>
+    </div>
+
+    {% if project.description %}
+    <div class="bg-white p-4 rounded shadow-sm border-start border-4 border-success">
+      <h5 class="fw-bold text-primary-blue mb-3">About this Project</h5>
+      <p class="text-secondary mb-0" style="line-height: 1.8;">{{ project.description|linebreaks }}</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-4 mt-4 mt-lg-0">
+    <!-- Action Card -->
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+        <h5 class="card-title fw-bold text-primary-blue mb-3">Project Actions</h5>
+        <div class="d-grid gap-2">
+          <a href="{% url 'project_pdf' project.pk %}" class="btn btn-outline-primary">
+            <i class="fas fa-file-pdf me-2"></i>Download PDF Report
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Before & After Section -->
+  {% if project.before_after.all %}
+  <div class="mb-5">
+    <h3 class="fw-bold text-primary-blue mb-4 border-bottom pb-2">Transformation</h3>
+    {% for ba in project.before_after.all %}
+    <div class="card mb-4 shadow-sm border-0">
+      <div class="card-body">
+        {% if ba.caption %}
+        <h5 class="fw-bold text-dark mb-3">{{ ba.caption }}</h5>
+        {% endif %}
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="position-relative">
+              <span class="badge bg-secondary position-absolute top-0 start-0 m-2">Before</span>
+              <a href="{{ ba.before_image.url }}" target="_blank">
+                <img src="{{ ba.before_image.url }}" class="img-fluid rounded border border-light" alt="Before"
+                  style="height: 300px; width: 100%; object-fit: cover;">
+              </a>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="position-relative">
+              <span class="badge bg-success position-absolute top-0 start-0 m-2">After</span>
+              <a href="{{ ba.after_image.url }}" target="_blank">
+                <img src="{{ ba.after_image.url }}" class="img-fluid rounded border border-success" alt="After"
+                  style="height: 300px; width: 100%; object-fit: cover;">
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Gallery Section -->
+  {% if project.images.all %}
+  <div class="mb-5">
+    <h3 class="fw-bold text-primary-blue mb-4 border-bottom pb-2">Project Gallery</h3>
+    <div class="row g-3">
+      {% for img in project.images.all %}
+      <div class="col-md-4 col-sm-6">
+        <div class="gallery-item position-relative overflow-hidden rounded shadow-sm h-100">
+          <a href="{{ img.image.url }}" target="_blank">
+            <img src="{{ img.image.url }}" class="img-fluid w-100 h-100"
+              style="object-fit: cover; height: 250px; transition: transform 0.3s ease;" alt="{{ img.caption }}">
+            <div class="gallery-overlay d-flex align-items-center justify-content-center">
+              <i class="fas fa-search-plus text-white fa-2x"></i>
+            </div>
+          </a>
+          {% if img.caption %}
+          <div class="position-absolute bottom-0 w-100 bg-dark bg-opacity-75 text-white p-2 text-center small">
+            {{ img.caption }}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Project Progress & Updates -->
+  <div class="row mb-5">
+    <div class="col-12">
+      <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3 class="fw-bold text-primary-blue mb-0">Project Status</h3>
+            {% if user.is_staff %}
+            <a href="{% url 'add_project_update' project.pk %}" class="btn btn-primary">
+              <i class="fas fa-plus-circle me-1"></i> Add Update
+            </a>
+            {% endif %}
+          </div>
+
+          <div class="progress mb-2" style="height: 25px;">
+            <div class="progress-bar progress-bar-striped progress-bar-animated bg-success" role="progressbar"
+              data-width="{{ project.progress }}" aria-valuenow="{{ project.progress }}" aria-valuemin="0"
+              aria-valuemax="100">
+              <strong>{{ project.progress }}%</strong>
+            </div>
+          </div>
+          <div class="text-muted small mb-4">
+            Current Stage:
+            {% if project.progress >= 100 %}
+            <span class="fw-bold text-success">Completed</span>
+            {% elif project.updates.exists %}
+            <span class="fw-bold text-dark">{{ project.updates.first.get_stage_display }}</span>
+            {% elif project.progress > 0 %}
+            <span class="fw-bold text-dark">In Progress ({{ project.progress }}%)</span>
+            {% else %}
+            Not Started
+            {% endif %}
+          </div>
+
+          <!-- Timeline -->
+          <h4 class="fw-bold text-primary-blue mb-3">Timeline</h4>
+          <div class="timeline position-relative">
+            {% for update in project.updates.all %}
+            <div class="card shadow-sm mb-4 border-start border-4 border-primary">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <h5 class="card-title fw-bold text-dark mb-0">{{ update.get_stage_display }}</h5>
+                  <small class="text-muted"><i class="far fa-clock me-1"></i>{{ update.created_at|date:"M d, Y H:i"
+                    }}</small>
+                </div>
+                {% if update.description %}
+                <p class="card-text text-secondary mb-3">{{ update.description|linebreaksbr }}</p>
+                {% endif %}
+
+                <!-- Update Images -->
+                {% if update.images.exists %}
+                <div class="row g-2">
+                  {% for img_obj in update.images.all %}
+                  <div class="col-6 col-md-3 col-lg-2">
+                    <a href="{{ img_obj.image.url }}" target="_blank">
+                      <img src="{{ img_obj.image.url }}" class="img-fluid rounded shadow-sm" alt="Update Image"
+                        style="height: 100px; object-fit: cover; width: 100%;">
+                    </a>
+                  </div>
+                  {% endfor %}
+                </div>
+                {% endif %}
+              </div>
+            </div>
+            {% empty %}
+            <div class="alert alert-light border">No updates have been posted yet.</div>
+            {% endfor %}
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ratings & Comments -->
+  <div class="row g-5">
+    <!-- Ratings Column -->
+    <div class="col-md-5">
+      <div class="bg-white p-4 rounded shadow-sm h-100">
+        <h4 class="fw-bold text-primary-blue mb-3"><i class="fas fa-star text-warning me-2"></i>Rate Project</h4>
+        <div class="text-center mb-4">
+          <h1 class="display-3 fw-bold text-dark mb-0">{{ avg_rating }}</h1>
+          <div class="text-warning fs-4">
+            {% for i in "12345" %}★{% endfor %}
+            <!-- visual stars, logical rendering would require math logic or custom template tag -->
+          </div>
+          <small class="text-muted">Average Rating</small>
+          {% if user_has_rated %}
+          <p class="text-success mt-2 small"><i class="fas fa-check-circle me-1"></i>You rated: {{ user_rating }} stars
+          </p>
+          {% endif %}
+        </div>
+
+        {% if user.is_authenticated and not user_has_rated %}
+        <form method="post" class="mt-4">
+          {% csrf_token %}
+          {{ rating_form.stars.as_hidden }}
+          <p class="mb-2 fw-medium">Leave your rating:</p>
+          <div class="d-flex justify-content-between mb-3 px-3">
+            {% for i in "12345" %}
+            <label class="d-flex flex-column align-items-center" style="cursor:pointer;">
+              <input type="radio" name="stars" value="{{ i }}" required class="form-check-input mb-1">
+              <span class="small">{{ i }}</span>
+            </label>
+            {% endfor %}
+          </div>
+          <div class="d-grid">
+            <button type="submit" name="submit_rating" class="btn btn-primary">Submit Rating</button>
+          </div>
+        </form>
+        {% elif not user.is_authenticated %}
+        <div class="alert alert-light border text-center">
+          <a href="{% url 'login' %}" class="fw-bold text-primary-blue">Login</a> to rate this project.
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Comments Column -->
+    <div class="col-md-7">
+      <h4 class="fw-bold text-primary-blue mb-4">Discussion</h4>
+
+      <div class="mb-4" style="max-height: 400px; overflow-y: auto;">
+        {% for comment in comments %}
+        <div class="d-flex gap-3 mb-3 pb-3 border-bottom">
+          <div class="flex-shrink-0">
+            <div class="bg-light rounded-circle d-flex align-items-center justify-content-center fw-bold text-secondary"
+              style="width: 45px; height: 45px;">
+              {{ comment.name|slice:":1"|upper }}
+            </div>
+          </div>
+          <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <h6 class="fw-bold mb-0 text-dark">{{ comment.name }}</h6>
+              <small class="text-muted" style="font-size: 0.75rem;">{{ comment.created_at|date:"M d, Y" }}</small>
+            </div>
+            <p class="text-secondary mb-0 small">{{ comment.message|linebreaksbr }}</p>
+          </div>
+        </div>
+        {% empty %}
+        <p class="text-muted fst-italic">No comments yet. Be the first to share your thoughts!</p>
+        {% endfor %}
+      </div>
+
+      <div class="bg-light p-4 rounded">
+        <h5 class="fw-bold text-primary-blue mb-3">Leave a Comment</h5>
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <input type="text" name="name" class="form-control border-0 shadow-sm" required placeholder="Your Name">
+          </div>
+          <div class="mb-3">
+            <textarea name="message" class="form-control border-0 shadow-sm" rows="3" required
+              placeholder="Share your feedback..."></textarea>
+          </div>
+          <div class="d-flex justify-content-end">
+            <button type="submit" name="submit_comment" class="btn btn-success px-4">
+              <i class="fas fa-paper-plane me-2"></i>Post
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .gallery-item:hover img {
+      transform: scale(1.05);
+    }
+
+    .gallery-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(10, 37, 64, 0.4);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .gallery-item:hover .gallery-overlay {
+      opacity: 1;
+    }
+  </style>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var progressBars = document.querySelectorAll('.progress-bar[data-width]');
+      progressBars.forEach(function (bar) {
+        bar.style.width = bar.getAttribute('data-width') + '%';
+      });
+    });
+  </script>
+
+  {% endblock %}

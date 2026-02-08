@@ -1,0 +1,136 @@
+{% extends 'projects/base.html' %}
+
+
+{% block content %}
+<div class="row mb-5 text-center">
+    <div class="col-12">
+        <h1 class="fw-bold text-primary-blue">About NetGate Engineering</h1>
+        <p class="lead text-muted">Building reliable networks and security solutions, NetGate a
+            technology-driven company dedicated to delivering dependable ICT infrastructure for businesses,
+            institutions, and organizations. We specialize in designing, installing, and maintaining robust LAN networks
+            and advanced CCTV security systems that ensure seamless connectivity, safety, and operational efficiency..
+        </p>
+    </div>
+</div>
+
+<!-- Services Section -->
+<div class="row mb-5">
+    <div class="col-12 text-center mb-4">
+        <h2 class="text-secondary-blue fw-bold">Our Services</h2>
+    </div>
+    {% for service in services %}
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 border-0 shadow-sm hover-card">
+            <div class="card-body text-center p-4">
+                <div class="icon-circle bg-light text-accent-green mb-3 mx-auto d-flex align-items-center justify-content-center"
+                    style="width: 70px; height: 70px; border-radius: 50%;">
+                    <i class="{{ service.icon }} fa-2x"></i>
+                </div>
+                <h5 class="card-title fw-bold text-primary-blue">{{ service.title }}</h5>
+                <p class="card-text text-muted">{{ service.description }}</p>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center">
+        <p>No services listed yet.</p>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Team Section -->
+<div class="row">
+    <div class="col-12 text-center mb-4">
+        <h2 class="text-secondary-blue fw-bold">Meet Our Team</h2>
+    </div>
+    {% for member in team_members %}
+    <div class="col-md-6 col-lg-3 mb-4">
+        <div class="card h-100 border-0 shadow-sm text-center">
+            {% if member.photo %}
+            <img src="{{ member.photo.url }}" class="card-img-top object-fit-cover" alt="{{ member.name }}"
+                style="height: 250px;">
+            {% else %}
+            <div class="bg-secondary text-white d-flex align-items-center justify-content-center"
+                style="height: 250px;">
+                <i class="fas fa-user fa-3x"></i>
+            </div>
+            {% endif %}
+            <div class="card-body">
+                <h5 class="card-title fw-bold text-primary-blue mb-1">{{ member.name }}</h5>
+                <p class="text-accent-green fw-medium mb-3">{{ member.role }}</p>
+                <div class="card-text small text-muted mb-3">
+                    {{ member.bio|truncatewords:20 }}
+                    {% if member.bio|wordcount > 20 %}
+                    <button type="button" class="btn btn-link p-0 ms-1 text-decoration-none" data-bs-toggle="modal"
+                        data-bs-target="#memberModal{{ member.id }}">
+                        Read More
+                    </button>
+                    {% endif %}
+                </div>
+
+                {% if member.linkedin_url %}
+                <a href="{{ member.linkedin_url }}" target="_blank"
+                    class="btn btn-outline-primary btn-sm rounded-circle">
+                    <i class="fab fa-linkedin-in"></i>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    {% if member.bio|wordcount > 20 %}
+    <div class="modal fade" id="memberModal{{ member.id }}" tabindex="-1"
+        aria-labelledby="memberModalLabel{{ member.id }}" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-primary-blue" id="memberModalLabel{{ member.id }}">{{
+                        member.name }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="text-center mb-3">
+                        {% if member.photo %}
+                        <img src="{{ member.photo.url }}" class="rounded-circle object-fit-cover"
+                            alt="{{ member.name }}" style="width: 100px; height: 100px;">
+                        {% else %}
+                        <div class="bg-secondary text-white d-flex align-items-center justify-content-center rounded-circle mx-auto"
+                            style="width: 100px; height: 100px;">
+                            <i class="fas fa-user fa-2x"></i>
+                        </div>
+                        {% endif %}
+                        <p class="text-accent-green fw-medium mt-2">{{ member.role }}</p>
+                    </div>
+                    <p class="text-muted">{{ member.bio|linebreaks }}</p>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    {% if member.linkedin_url %}
+                    <a href="{{ member.linkedin_url }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                        <i class="fab fa-linkedin-in me-1"></i> View Profile
+                    </a>
+                    {% endif %}
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    {% empty %}
+    <div class="col-12 text-center">
+        <p>No team members listed yet.</p>
+    </div>
+    {% endfor %}
+</div>
+
+<style>
+    .hover-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .hover-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1) !important;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends "projects/base.html" %}
+
+{% block title %}Projects Map - NetGate Engineering{% endblock %}
+
+{% block extra_head %}
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+  integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-5 align-items-center">
+  <div class="col-md-8">
+    <h2 class="text-primary-blue fw-bold display-5">Project Coverage</h2>
+    <p class="text-muted lead">Explore our deployed projects across South Sudan region.</p>
+  </div>
+  <div class="col-md-4 text-end">
+    <a href="{% url 'project_list' %}" class="btn btn-outline-secondary">
+      <i class="fas fa-list me-2"></i>Back to List
+    </a>
+  </div>
+</div>
+
+<div class="card shadow border-0 overflow-hidden">
+  <div class="card-body p-0">
+    <div id="map" style="height: 650px; width: 100%;"></div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    console.log("Map script started");
+
+    // Initialize map
+    var map = L.map('map').setView([9.0820, 8.6753], 6);
+
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(map);
+
+    // Parse the JSON data safely
+    var projectsData = JSON.parse('{{ projects_json|escapejs }}');
+    console.log("Loaded Projects Data:", projectsData);
+
+    var markers = [];
+
+    if (projectsData && projectsData.length > 0) {
+      projectsData.forEach(function (p) {
+        if (p.latitude && p.longitude) {
+          console.log("Adding marker:", p.name, p.latitude, p.longitude);
+          var marker = L.marker([p.latitude, p.longitude]).addTo(map);
+          markers.push(marker);
+
+          // Custom popup content
+          var popupContent = `
+                <div class="text-center p-2">
+                  <h6 class="fw-bold text-primary-blue mb-1">${p.name}</h6>
+                  <span class="badge bg-success mb-2" style="font-size: 0.7rem;">${p.project_type.toUpperCase()}</span>
+                  <br>
+                  <a href="/project/${p.id}/" class="btn btn-sm btn-outline-green mt-2" style="font-size: 0.8rem;">
+                    <i class="fas fa-external-link-alt me-1"></i>View Project
+                  </a>
+                </div>
+              `;
+
+          marker.bindPopup(popupContent);
+        } else {
+          console.warn("Project missing coordinates:", p.name);
+        }
+      });
+    } else {
+      console.warn("No projects data found or empty list.");
+    }
+
+    // Auto-fit bounds if we have markers
+    if (markers.length > 0) {
+      console.log("Fitting bounds for", markers.length, "markers");
+      var group = new L.featureGroup(markers);
+      map.fitBounds(group.getBounds().pad(0.1));
+    } else {
+      console.log("No markers to fit bounds to.");
+    }
+  });
+</script>
+{% endblock %}

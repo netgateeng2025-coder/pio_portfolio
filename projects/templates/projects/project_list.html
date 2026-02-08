@@ -1,0 +1,70 @@
+{% extends 'projects/base.html' %}
+{% block title %}Projects - NetGate Engineering{% endblock %}
+{% load static %}
+{% block content %}
+<div class="row mb-5 align-items-center">
+    <div class="col-md-8">
+        <h2 class="text-primary-blue fw-bold display-5">Our Projects</h2>
+        <p class="text-muted lead">Delivering excellence in network infrastructure, electrical engineering and CCTV
+            security systems.</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{% url 'projects_map' %}" class="btn btn-outline-green">
+            <i class="fas fa-map-marked-alt me-2"></i>View Map
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    {% for project in projects %}
+    <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm" style="transition: transform 0.3s ease, box-shadow 0.3s ease;">
+            <div class="position-relative overflow-hidden" style="height: 220px;">
+                {% if project.thumbnail %}
+                <img src="{{ project.thumbnail.url }}" class="card-img-top w-100 h-100" alt="{{ project.name }}"
+                    style="object-fit: cover;">
+                {% else %}
+                <img src="{% static 'projects/img/placeholder.png' %}" class="card-img-top w-100 h-100" alt="No Image"
+                    style="object-fit: cover;">
+                {% endif %}
+                <div class="position-absolute top-0 end-0 m-3">
+                    <span class="badge bg-white text-primary-blue shadow-sm">
+                        {% if project.project_type == 'lan' %}LAN{% elif project.project_type == 'cctv' %}CCTV{% else
+                        %}Electrical{% endif %}
+                    </span>
+                </div>
+            </div>
+
+            <div class="card-body d-flex flex-column p-4">
+                <h5 class="card-title fw-bold text-primary-blue mb-2">{{ project.name }}</h5>
+                <p class="card-text text-muted small mb-3">
+                    <i class="fas fa-map-marker-alt me-1 text-accent-green"></i> {{ project.location }}
+                </p>
+                <div class="mt-auto pt-3 border-top d-flex gap-2">
+                    <a href="{% url 'project_detail' project.pk %}" class="btn btn-primary flex-fill">
+                        View Details
+                    </a>
+                    <a href="{% url 'project_pdf' project.pk %}" class="btn btn-outline-secondary" title="Download PDF">
+                        <i class="fas fa-file-pdf"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-5">
+        <div class="text-muted">
+            <i class="fas fa-folder-open fa-3x mb-3"></i>
+            <p class="lead">No projects found in the portfolio.</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<style>
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--card-shadow) !important;
+    }
+</style>
+{% endblock %}
